@@ -308,10 +308,24 @@ def launch(
     )
 
     log_path = user_data_dir.parent / "browser-launch.log"
+    popen_kwargs: dict[str, Any] = {
+        "stdout": None,
+        "stderr": subprocess.STDOUT,
+        "close_fds": True,
+    }
+    if sys.platform == "win32":
+        # 显式强制 SW_SHOWNORMAL，防止在 AI 智能体或无窗口后台终端中启动时继承 SW_HIDE 导致窗口隐形
+        si = subprocess.STARTUPINFO()
+        si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+        si.wShowWindow = 1  # SW_SHOWNORMAL
+        popen_kwargs["startupinfo"] = si
+        popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+
     with open(log_path, "ab") as log_file:
         log_file.write(("\n=== launch %s on port %s ===\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), target_port)).encode("utf-8"))
         log_file.flush()
-        proc = subprocess.Popen(args, stdout=log_file, stderr=subprocess.STDOUT, close_fds=True)
+        popen_kwargs["stdout"] = log_file
+        proc = subprocess.Popen(args, **popen_kwargs)
 
     deadline = time.monotonic() + wait
     last_verify_reason = ""

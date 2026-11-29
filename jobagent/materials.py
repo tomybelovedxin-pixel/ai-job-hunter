@@ -133,7 +133,7 @@ def build_chat_messages(job: Any, analysis: dict[str, Any], *,
          "text": clean(
              "可以，我提供代码仓库和测试记录，也能当面演示。其中和这个岗位最相关的是"
              + (f"{projects[0]['name']}这个项目，{_first_bullet(projects[0], direction)}"
-                if projects else "岗位匹配与材料生成这条流水线"))},
+                if projects else "我在简历里写的核心代表项目"))},
     ]
     return messages
 

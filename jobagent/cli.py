@@ -272,12 +272,43 @@ def cmd_draft(args: argparse.Namespace) -> int:
 
 def cmd_send(args: argparse.Namespace) -> int:
     config, _, store = build_context(args)
-    queue = store.queued_messages(args.limit)
-    if not queue:
-        print("没有待发送的草稿，先跑 draft")
-        return 0
+    job_id = getattr(args, "job", None)
+    custom_text = (getattr(args, "text", None) or "").strip()
+
+    if job_id is not None:
+        target = store.get_job(job_id)
+        if not target:
+            print(f"找不到岗位 #{job_id}")
+            return 1
+        if target["status"] in ("sent", "contacted"):
+            print(f"SKIP #{job_id} {target['title']} @ {target['company']}（已联系过，防重跳过）")
+            return 0
+        if not custom_text:
+            draft = store.draft_for_job(job_id)
+            if not draft:
+                print(f"岗位 #{job_id} 没有现成草稿，请通过 --text 传入按 JD 定制的话术，或先运行 draft")
+                return 1
+            msg_id = draft["id"]
+            msg_text = draft["text"]
+        else:
+            msg_id = store.add_message(job_id, custom_text, variant=0)
+            msg_text = custom_text
+        queue = [{
+            "id": msg_id,
+            "job_id": target["id"],
+            "text": msg_text,
+            "external_id": target["external_id"],
+            "url": target["url"],
+            "title": target["title"],
+            "company": target["company"],
+        }]
+    else:
+        queue = store.queued_messages(args.limit)
+        if not queue:
+            print("没有待发送的草稿，先跑 draft，或用 --job <ID> --text \"<定制话术>\" 指定发送")
+            return 0
     if not args.send:
-        print("当前是演练模式（只验证按钮和输入框，不真发）。要真发加 --send。\n")
+        print("当前是演练模式（只验证按钮，不点击、不真发）。要真发加 --send。\n")
     session = ensure_session(config)
     adapter = make_adapter(session, config)
     sent = failed = unverified = 0
@@ -449,7 +480,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--show", type=int, default=3, help="直接打印前几条")
     p.set_defaults(func=cmd_draft)
 
-    p = sub.add_parser("send", help="发打招呼（默认演练）")
+    p = sub.add_parser("send", help="发打招呼（默认演练；支持 --job 与 --text 发送按 JD 定制的话术）")
+    p.add_argument("--job", type=int, help="只发送给指定岗位 ID（配合 --text 传入按 JD 定制的话术）")
+    p.add_argument("--text", help="按岗位 JD 定制的打招呼话术（与 --job 配合使用）")
     p.add_argument("--limit", type=int, default=5)
     p.add_argument("--delay", type=float, default=6.0)
     p.add_argument("--send", action="store_true", help="真的发出去")

@@ -840,6 +840,25 @@ class BossAdapter(Adapter):
             snapshot = self.dump_html("send-blocked")
             raise BlockedError(f"发消息前被拦住：{block}，快照: {snapshot}")
 
+        if dry_run:
+            found_btn = self.session.evaluate(
+                f"""(() => {{
+                  for (const s of {_js_list('start_chat')}) {{
+                    const el = document.querySelector(s);
+                    if (el) return s;
+                  }}
+                  return '';
+                }})()""",
+                await_promise=False,
+            )
+            if not found_btn:
+                snapshot = self.dump_html("send-nobutton")
+                raise AdapterError(f"没找到『立即沟通』按钮，快照: {snapshot}")
+            result["clicked"] = f"{found_btn} (dry-run 未点击)"
+            result["status"] = "dry-run"
+            result["note"] = "已确认岗位页与『立即沟通』按钮存在；演练模式未点击，--send 才会真的发出去"
+            return result
+
         clicked = self.session.evaluate(
             f"""(() => {{
               for (const s of {_js_list('start_chat')}) {{

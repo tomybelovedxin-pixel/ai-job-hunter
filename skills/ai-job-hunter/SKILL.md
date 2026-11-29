@@ -26,10 +26,20 @@ description: 本地独立运行的 AI 自动求职与企业联络智能体工作
 | 按关键词与城市扫描岗位 | `python -m jobagent scan --query "<关键词>" --city "<城市>"` |
 | 补抓 JD 正文并打分排序 | `python -m jobagent detail` / `python -m jobagent rank` |
 | 拆解岗位要求 / 定制简历 | `python -m jobagent analyze --job <ID>` / `python -m jobagent resume --job <ID>` |
-| 生成打招呼草稿 / 演练或发送 | `python -m jobagent draft --show 5` / `python -m jobagent send` |
+| 生成打招呼草稿 / 演练或按 JD 定制发送 | `python -m jobagent draft --show 5` / `python -m jobagent send --job <ID> --text "<按JD定制的话术>" [--send]` |
 | 启动本地 WebUI 管理面板 | `python -m jobagent ui` |
 | 监听 HR 消息与安全处理简历附件请求 | `python -m jobagent listen --interval 6` |
 | 查看当前数据库与进度概况 | `python -m jobagent status` |
+
+## 智能体自主求职标准闭环（推荐流程）
+
+当用户让你“自己帮我找岗位并联系”时，按以下 5 步执行，确保每一条发出去的消息都真正贴合该岗位的 JD 与用户真实经历：
+
+1. **抓取岗位与完整 JD**：运行 `python -m jobagent scan --query "<关键词>" --city "<城市>"`，紧接着运行 `python -m jobagent detail --limit 10` 补齐每个岗位的完整 JD 正文。
+2. **打分与拆解要求**：运行 `python -m jobagent rank` 和 `python -m jobagent analyze --limit 10`，筛出高匹配、无红线、未联系过的岗位。
+3. **结合用户画像按 JD 现写专属话术**：读取用户本地数据目录的 `profile.json` 和目标岗位的完整 JD，由你（智能体）直接为每个目标岗位撰写 50～95 字自然口语化的专属打招呼语（直接回应 JD 里的核心痛点或技术栈，只引用用户真实做过的项目，不套千篇一律的固定模板）。
+4. **先演练确认，再真实发送**：先跑 `python -m jobagent send --job <ID> --text "<定制话术>"` 演练（不点击沟通按钮、不打扰 HR）；向用户确认话术无误后，加 `--send` 真实发出并自动记录防重。
+5. **跟进回复与简历请求**：用户需要后台盯消息时，运行 `python -m jobagent listen --interval 6`。
 
 ## 首次运行检查清单
 

@@ -132,8 +132,11 @@ python -m jobagent ui
 # 3. 运行全量求职扫描与匹配管线
 python -m jobagent run
 
-# 4. 扫描指定关键词与城市岗位
+# 4. 扫描指定关键词与城市岗位 → 补抓 JD 正文 → 拆解匹配 → 生成定制话术
 python -m jobagent scan --query "Python兼职" --city "全国"
+python -m jobagent detail --limit 10
+python -m jobagent analyze --limit 10
+python -m jobagent materials --job 1
 
 # 5. 启动后台 HR 会话实时监听与求简历请求自动同意守护
 python tools/boss_chat_daemon.py
