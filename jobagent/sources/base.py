@@ -27,11 +27,8 @@ FLEXIBLE_HINTS = (
     "地点不限", "不限地点", "part-time", "part time", "freelance", "contract", "remote",
 )
 
-# 本地及周边：泉州为主，含晋江/石狮等县域，以及厦门福州
-LOCAL_HINTS = (
-    "泉州", "晋江", "石狮", "南安", "惠安", "安溪", "德化", "永春",
-    "厦门", "福州", "漳州", "莆田", "福建",
-)
+# 默认不写死任何个人城市；目标城市完全由用户 config.toml 的 filters.cities 指定
+LOCAL_HINTS: tuple[str, ...] = ()
 
 
 class SourceError(RuntimeError):
@@ -40,13 +37,11 @@ class SourceError(RuntimeError):
 
 def city_allowed(city: str, filters: "Filters", *extra_text: str,
                  local_hints: tuple[str, ...] = LOCAL_HINTS) -> bool:
-    """地点策略：本地坐班放行，外地岗位只在能远程/兼职时放行。
+    """地点策略：用户配置的目标城市放行，外地岗位在具备远程/兼职标记时放行。
 
-    规则来自你的原话——"外地远程兼职也行，泉州本地坐班"：
-
-    - 城市命中 filters.cities（泉州/厦门/福州/远程）→ 放行；
+    - 城市命中 filters.cities（或配置包含“全国”/“不限”）→ 放行；
     - 岗位文本里出现兼职/远程/项目制等灵活用工标记 → 放行；
-    - 其它情况（外地坐班）→ 丢掉，不占分析队列。
+    - 其它情况（非目标城市坐班）→ 丢掉，不占分析队列。
 
     地点判不出来时放行，交给分析环节标注"需确认"，不在这里猜。
     """
@@ -54,6 +49,8 @@ def city_allowed(city: str, filters: "Filters", *extra_text: str,
     if not city:
         return True
     wanted = [c for c in (filters.cities or []) if c]
+    if not wanted or any(c in ("全国", "不限") for c in wanted):
+        return True
     if any(c in city for c in wanted if c not in ("远程", "remote")):
         return True
     if any(hint in city for hint in local_hints):

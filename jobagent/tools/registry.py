@@ -234,7 +234,7 @@ def _verify_pdf_write() -> tuple[bool, str]:
 
     sample = ResumeDoc(
         direction="AI 应用开发",
-        basics={"name": "测试", "city": "泉州"},
+        basics={"name": "测试", "city": "上海"},
         headline="测试",
         summary="这是渲染冒烟测试。",
         skill_groups=[{"label": "后端", "items": "Python · SQLite"}],
@@ -275,7 +275,7 @@ def _verify_docx_write() -> tuple[bool, str]:
 
     sample = ResumeDoc(
         direction="AI 应用开发",
-        basics={"name": "测试", "city": "泉州"},
+        basics={"name": "测试", "city": "上海"},
         headline="测试",
         summary="这是渲染冒烟测试。",
         projects=[{"name": "样例项目", "period": "2026.10", "role": "独立完成",
