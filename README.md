@@ -60,13 +60,34 @@ cd ai-job-hunter
   ```
   该脚本会自动检查 Python、Chrome、创建独立虚拟环境并安装所有依赖。
 
-- **通用手动安装**：
+- **通用手动安装 / pip 安装（macOS / Linux / Windows）**：
   ```bash
+  # 方式 1：虚拟环境 + 可编辑安装（推荐，安装后可直接用 jobagent 命令）
   python -m venv .venv
   # Windows: .venv\Scripts\activate
   # Linux/macOS: source .venv/bin/activate
-  pip install -r requirements.txt
+  pip install -e .
+
+  # 方式 2：直接从 GitHub 安装 CLI
+  pip install "git+https://github.com/tomybelovedxin-pixel/ai-job-hunter.git"
   ```
+
+---
+
+## 🤖 导入到你的 AI 智能体（Antigravity / Claude Code / Codex / Cursor）
+
+本仓库内置标准 `plugin.json`、`skills/ai-job-hunter/SKILL.md`、`AGENTS.md` 与 `GEMINI.md`，支持主流 AI 智能体直接导入或挂载使用：
+
+- **Antigravity**：
+  - 将仓库安装为插件：`agy plugin install https://github.com/tomybelovedxin-pixel/ai-job-hunter.git`（或克隆后将 `plugin.json` 与 `skills/` 放入 `~/.gemini/config/plugins/ai-job-hunter/`）；
+  - 或直接在 Antigravity 中打开本仓库目录，系统会自动加载 `GEMINI.md` 与 `skills/ai-job-hunter/SKILL.md`。
+- **Claude Code / Codex / Cursor（通用 Skills）**：
+  ```bash
+  npx skills add tomybelovedxin-pixel/ai-job-hunter
+  ```
+  或将 `skills/ai-job-hunter/` 复制到对应智能体的全局 skills 目录；直接打开本仓库时会自动读取 `AGENTS.md`。
+
+> 导入智能体后，只需确保本机已安装依赖（`pip install -e .`）并完成 `python -m jobagent init`，即可在对话中直接下达“启动求职浏览器”“扫描今天的新岗位”“按我的简历定制投递话术”等指令。
 
 ---
 

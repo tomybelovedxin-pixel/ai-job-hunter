@@ -1,0 +1,13 @@
+{
+  "name": "ai-job-hunter",
+  "displayName": "AI Job Hunter",
+  "version": "1.0.0",
+  "description": "本地独立运行的 AI 自动求职与企业联络智能体，支持 Google Chrome 隔离会话、多源岗位抓取匹配、证据分级简历定制与防误触简历附件处理。",
+  "homepage": "https://github.com/tomybelovedxin-pixel/ai-job-hunter",
+  "repository": "https://github.com/tomybelovedxin-pixel/ai-job-hunter",
+  "suggestedPrompts": [
+    "初始化并检查我的求职智能体本地配置与浏览器状态",
+    "扫描今天的新岗位并按我的能力画像打分排序",
+    "查看高匹配岗位并生成自然口语化的打招呼话术草稿"
+  ]
+}

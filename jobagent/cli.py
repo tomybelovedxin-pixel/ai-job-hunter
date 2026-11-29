@@ -381,6 +381,16 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    """运行一轮全量岗位抓取、去重与匹配分析管线。"""
+    import json
+    from .scheduler import control as scheduler_control
+
+    result = scheduler_control("run")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result.get("ok", True) else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="jobagent", description="自动找工作流水线")
     parser.add_argument("--config", help="配置文件路径，默认优先读用户独立数据空间")
@@ -408,9 +418,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--no-nav", action="store_true", help="不跳转，只看当前页面")
     p.set_defaults(func=cmd_probe)
 
+    p = sub.add_parser("run", help="运行一轮全量岗位抓取、去重与匹配分析管线")
+    p.set_defaults(func=cmd_run)
+
     p = sub.add_parser("scan", help="按关键词抓岗位列表")
     p.add_argument("--query", help="搜索关键词")
-    p.add_argument("--city", help="城市名，如 泉州")
+    p.add_argument("--city", help="城市名，如 北京 / 上海 / 全国")
     p.add_argument("--city-code", help="直接指定平台城市码")
     p.add_argument("--pages", type=int, default=1)
     p.add_argument("--limit", type=int, default=60)

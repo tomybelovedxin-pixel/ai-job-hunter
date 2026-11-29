@@ -8,6 +8,7 @@ evidence_claims.json
 
 # 本地运行时生成与临时文件
 dump/
+scratch/
 report.md
 
 # 浏览器会话与登录凭证（绝对禁止上传）
