@@ -1,174 +1,177 @@
-# 🎯 AI Job Hunter (自动求职与智能联络智能体)
+<div align="center">
 
-一套专为技术求职、兼职接单打造的**独立、安全、全天候本地自动化求职 Agent**。
+# 🎯 AI Job Hunter
 
-> 💡 **独立本地运行说明**：  
-> 本项目**无需开发者云端服务，安装依赖后可本地独立运行**。  
-> 每个使用者在自己的电脑上拥有完全独立的实例，使用自己的 Chrome 浏览器、登录账号状态、本地配置文件、独立简历资料、独立 SQLite 数据库及模型配置。**完全无需且绝不连接开发者的电脑，绝不共享开发者的任何账号、Cookie 或 API Key**。
+**把你的 AI 智能体变成全自动本地求职助手（Antigravity / Claude Code / Codex / Cursor 通用）**
+
+*Turn your AI coding agent into a local, privacy-first job hunting assistant — real Chrome CDP isolation, multi-source JD scraping, JD-tailored human-like outreach, and 9-layer safe resume-request handling.*
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/License-MIT-10B981?style=flat-square" alt="MIT License">
+  <img src="https://img.shields.io/badge/Agents-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex-6366F1?style=flat-square" alt="AI Agents">
+  <img src="https://img.shields.io/badge/Browser-Isolated%20Chrome%20CDP-4285F4?style=flat-square&logo=googlechrome&logoColor=white" alt="Chrome CDP">
+  <img src="https://img.shields.io/badge/Tests-62%20Passing-22C55E?style=flat-square" alt="62 Tests Passing">
+</p>
+
+<p>
+  <a href="#-效果预览">效果预览</a> ·
+  <a href="#-导入到你的-ai-智能体推荐">导入 AI 智能体</a> ·
+  <a href="#-极速上手指南">极速安装</a> ·
+  <a href="#-核心能力与安全设计">核心安全特性</a> ·
+  <a href="#-常见问题-faq">FAQ</a>
+</p>
+
+</div>
 
 ---
 
-## 🛠️ 环境与依赖要求
-
-在运行本项目前，请确保您的电脑具备以下基础环境：
-1. **Python 3.10+**：核心自动化引擎依赖 Python 3.10 或更高版本；
-2. **Google Chrome 浏览器**：根据反爬防封与多环境隔离规范，本项目**严格限定使用 Google Chrome 独立实例**（严禁调用 Microsoft Edge，以保护用户日常办公会话）；
-3. **Python 依赖包**：安装项目根目录下的 `requirements.txt`。
+> 💡 **100% 本地独立运行 · 零云端依赖 · 隐私完全隔离**  
+> 本项目**不需要任何中心服务器，不强依赖付费大模型 API**。每个使用者在自己电脑上运行完全独立的实例，拥有独立的隔离 Chrome 会话、本地配置文件、SQLite 岗位库和简历资料（位于操作系统用户数据目录，绝不与源码混杂，绝不上传任何个人账号或 Cookie）。
 
 ---
 
-## ⚡ 核心能力与安全特性
+## 📸 效果预览
 
-1. **真实 Chrome 原生 CDP 调试接入**：
-   - 基于原生 Python 实现 Chrome DevTools Protocol (CDP) 客户端，免 WebDriver 驱动特征，抗反爬检测；
-   - 调试端口安全锁定仅允许 `127.0.0.1` 环回访问，移除通配 Origin，防止外部扫描；
-   - 支持多实例端口动态探测与分配，不抢占无关的 9222 端口；
-   - 拥有独立的求职浏览器用户目录，与日常个人浏览器配置和扩展物理隔离。
-2. **多源职位智能采集与硬技能匹配**：
-   - 自动采集 BOSS 直聘等平台目标岗位，结合用户画像严格基于真实能力证据（A/B/C/D 级证据）进行可行性评分与技能缺口分析。
-3. **50~95 字自然去 AI 味口语化沟通**：
-   - 杜绝长篇公文套话，一条消息只讲一件真实做成的事，自然引出落点提问，回复率高。
-4. **9 重安全防御的简历附件自动同意机制**：
-   - 在后台监听 HR 会话时，精准识别真正的简历附件请求；
-   - 严格防范普通文字消息误触，防范点击错误按钮或拒绝按钮；
-   - 自动防重、失败自动熔断并在页面状态异常时立即安全停止。
-5. **本地独立数据空间与隐私安全**：
-   - 所有配置、数据库、简历与聊天记录均存放于操作系统标准数据目录：
-     - **Windows**：`%LOCALAPPDATA%\AIJobHunter`
-     - **macOS**：`~/Library/Application Support/AIJobHunter`
-     - **Linux**：`~/.local/share/ai-job-hunter`
-   - 首次运行自动无损初始化，不覆盖已有配置；绝对不读取、不上传任何个人敏感凭据。
-6. **安全加固的本地 WebUI**：
-   - 提供可视化求职工作台，严格限制仅本机（127.0.0.1）访问，内置 CSRF 校验、路径穿越防护与请求体大小限制。
+### 本地中文 WebUI 求职管理面板
+![AI Job Hunter WebUI 管理面板](docs/assets/webui-overview.png)
+
+### 智能体全自动求职闭环
+```mermaid
+flowchart LR
+    A["1. 抓取岗位<br/>BOSS直聘 / 腾讯 / 百度 / 远程站"] --> B["2. 补抓完整 JD<br/>jobagent detail"]
+    B --> C["3. 证据分级打分与拆解<br/>jobagent rank & analyze"]
+    C --> D["4. 按 JD 现写去 AI 味话术<br/>智能体读取 JD + profile.json"]
+    D --> E["5. 安全发送 & 防重入库<br/>先演练不误触，确认后 --send"]
+    E --> F["6. 9 重防误触后台监听<br/>自动识别并安全同意简历附件请求"]
+```
+
+---
+
+## 🤖 导入到你的 AI 智能体（推荐）
+
+本仓库内置标准 `plugin.json`、`skills/ai-job-hunter/SKILL.md`、`AGENTS.md` 与 `GEMINI.md`，导入后你的 AI 智能体可以直接替你完成 **抓岗位 → 读 JD → 结合你的真实简历现写专属话术 → 安全发送** 全流程：
+
+### Antigravity
+```bash
+agy plugin install https://github.com/tomybelovedxin-pixel/ai-job-hunter.git
+```
+> 或克隆仓库后，在 Antigravity 中直接打开本项目目录，自动识别 `GEMINI.md` 与 `skills/ai-job-hunter/SKILL.md`。
+
+### Claude Code / Codex / Cursor（通用 Agent Skill）
+```bash
+npx skills add tomybelovedxin-pixel/ai-job-hunter
+```
+> 或直接打开本仓库目录，智能体会自动读取根目录的 `AGENTS.md`。
+
+导入并完成下方环境初始化后，直接对你的智能体说：
+- *“帮我启动求职隔离 Chrome，抓 10 个 Python / AI Agent 远程岗位，补全 JD 后按我的简历打分”*
+- *“把前 3 个高匹配岗位按各自 JD 现写一条自然口语化的打招呼语，先演练确认再发送”*
+
+---
+
+## ⚡ 核心能力与安全设计
+
+| 模块 | 核心特性 |
+| :--- | :--- |
+| **隔离 Chrome 原生 CDP** | 原生 Python 实现 CDP 客户端，免 WebDriver 驱动特征；锁定 `127.0.0.1` 环回端口，自动避让冲突端口，与日常个人浏览器物理隔离，**严禁调用 Microsoft Edge** |
+| **11 个岗位数据源** | 支持 BOSS 直聘（登录只读）、腾讯/百度社招公开接口、电鸭、RemoteOK、Jobicy、Remotive、HN、Working Nomads、Himalayas 及手工导入 JD |
+| **按 JD 现写去 AI 味话术** | 支持智能体直接调用 `jobagent send --job <ID> --text "<定制话术>"` 发送逐岗定制的 50～95 字口语化消息；演练模式零点击、零误触 |
+| **9 重防误触简历附件监听** | 后台监听 HR 会话时，通过会话归属核验、卡片指纹、按钮文本强校验（绝不误点拒绝按钮）、点击回读与防重持久化，安全处理简历附件请求 |
+| **本地数据物理隔离** | 配置、简历、SQLite 库全部存放在用户数据目录（Windows `%LOCALAPPDATA%\AIJobHunter` / macOS `~/Library/Application Support/AIJobHunter` / Linux `~/.local/share/ai-job-hunter`），代码与个人隐私彻底分离 |
+| **安全加固 WebUI** | 仅本机 `127.0.0.1` 可访问，内置 CSRF Origin/Referer 校验、路径穿越防护与请求体大小限制 |
 
 ---
 
 ## 🚀 极速上手指南
 
-### 第一步：获取代码与安装依赖
+### 1. 环境要求
+- **Python 3.10+**
+- **Google Chrome** 浏览器
+
+### 2. 克隆与安装
 
 ```bash
-# 1. 克隆本仓库
 git clone https://github.com/tomybelovedxin-pixel/ai-job-hunter.git
 cd ai-job-hunter
 ```
 
-- **Windows 用户（推荐一键配置）**：
-  在 PowerShell 中右键以管理员或当前用户执行环境配置脚本：
+- **Windows 一键安装（推荐）**：
   ```powershell
   .\setup_windows.ps1
   ```
-  该脚本会自动检查 Python、Chrome、创建独立虚拟环境并安装所有依赖。
+  自动检查 Python 与 Chrome、创建 `.venv`、安装依赖、初始化独立数据目录并运行全量单元测试。
 
-- **通用手动安装 / pip 安装（macOS / Linux / Windows）**：
+- **macOS / Linux / 通用 pip 安装**：
   ```bash
-  # 方式 1：虚拟环境 + 可编辑安装（推荐，安装后可直接用 jobagent 命令）
   python -m venv .venv
   # Windows: .venv\Scripts\activate
   # Linux/macOS: source .venv/bin/activate
   pip install -e .
-
-  # 方式 2：直接从 GitHub 安装 CLI
+  ```
+  或直接从 GitHub 安装 CLI：
+  ```bash
   pip install "git+https://github.com/tomybelovedxin-pixel/ai-job-hunter.git"
   ```
 
----
-
-## 🤖 导入到你的 AI 智能体（Antigravity / Claude Code / Codex / Cursor）
-
-本仓库内置标准 `plugin.json`、`skills/ai-job-hunter/SKILL.md`、`AGENTS.md` 与 `GEMINI.md`，支持主流 AI 智能体直接导入或挂载使用：
-
-- **Antigravity**：
-  - 将仓库安装为插件：`agy plugin install https://github.com/tomybelovedxin-pixel/ai-job-hunter.git`（或克隆后将 `plugin.json` 与 `skills/` 放入 `~/.gemini/config/plugins/ai-job-hunter/`）；
-  - 或直接在 Antigravity 中打开本仓库目录，系统会自动加载 `GEMINI.md` 与 `skills/ai-job-hunter/SKILL.md`。
-- **Claude Code / Codex / Cursor（通用 Skills）**：
-  ```bash
-  npx skills add tomybelovedxin-pixel/ai-job-hunter
-  ```
-  或将 `skills/ai-job-hunter/` 复制到对应智能体的全局 skills 目录；直接打开本仓库时会自动读取 `AGENTS.md`。
-
-> 导入智能体后，只需确保本机已安装依赖（`pip install -e .`）并完成 `python -m jobagent init`，即可在对话中直接下达“启动求职浏览器”“扫描今天的新岗位”“按我的简历定制投递话术”等指令。
-
----
-
-### 第二步：一键初始化配置
-
-运行初始化命令，系统会在你的独立本地数据目录生成专属配置模板：
+### 3. 初始化个人资料
 
 ```bash
 python -m jobagent init
 ```
-系统会自动将 `config.example.toml`、`profile.example.json`、`master_resume.example.json` 复制到独立数据目录供你填写真实信息。
+命令会在你的独立用户数据目录下生成 3 份模板文件（二次运行绝不覆盖已有修改）：
+- **`config.toml`**：目标关键词、城市、薪资底线、CDP 端口、扫描间隔
+- **`profile.json`**：你的技术栈、真实交付案例与公司/岗位黑名单
+- **`master_resume.json`**：主简历数据（可按不同 JD 动态裁剪生成单页 DOCX/PDF）
 
----
+### 4. 启动与使用
 
-### 第三步：启动与使用（两种方式）
-
-#### 方式 A：Windows 一键批处理菜单（最简单）
-在项目根目录下直接双击 **`run_windows.bat`**：
+#### 方式 A：Windows 一键菜单（最省事）
+双击项目根目录的 **`run_windows.bat`**：
 ```text
-========================================================
-         AI Job Hunter 本地智能求职系统
-========================================================
-请选择要执行的操作:
   [1] 启动专属求职 Chrome 浏览器 (独立隔离配置)
   [2] 启动本地 WebUI 求职管理面板 (http://127.0.0.1:8765)
   [3] 启动后台 HR 聊天与简历请求自动同意守护 (Daemon)
   [4] 运行一轮职位抓取与匹配分析 (Pipeline)
   [5] 查看当前运行配置与本地数据目录路径
-  [0] 退出
-========================================================
 ```
 
-#### 方式 B：终端命令行调用
-
+#### 方式 B：命令行 / 智能体驱动全链路
 ```bash
-# 1. 启动独立调试 Chrome（打开后在浏览器中登录求职账号）
+# 1. 启动隔离 Chrome 并在弹出的窗口中扫码登录
 python -m jobagent browser
 
-# 2. 启动本地可视化求职控制台
-python -m jobagent ui
-
-# 3. 运行全量求职扫描与匹配管线
-python -m jobagent run
-
-# 4. 扫描指定关键词与城市岗位 → 补抓 JD 正文 → 拆解匹配 → 生成定制话术
-python -m jobagent scan --query "Python兼职" --city "全国"
+# 2. 抓取岗位 → 补抓完整 JD → 打分 → 拆解匹配
+python -m jobagent scan --query "AI Agent" --city "全国"
 python -m jobagent detail --limit 10
+python -m jobagent rank
 python -m jobagent analyze --limit 10
-python -m jobagent materials --job 1
 
-# 5. 启动后台 HR 会话实时监听与求简历请求自动同意守护
-python tools/boss_chat_daemon.py
-# 或使用内置命令：
+# 3. 按 JD 生成定制材料，或由智能体现写话术演练/发送
+python -m jobagent materials --job 1
+python -m jobagent send --job 1 --text "你好，看到你们在招..."          # 默认演练（不点击、不真发）
+python -m jobagent send --job 1 --text "你好，看到你们在招..." --send   # 确认后真实发出并记防重
+
+# 4. 启动本地 WebUI 或后台 HR 消息监听守护
+python -m jobagent ui
 python -m jobagent listen --interval 6
 ```
 
 ---
 
-## ⚙️ 配置文件说明
-
-所有个人配置文件位于操作系统的用户数据目录中（也可在项目根目录下自定义存放同名文件）：
-
-- **`config.toml`**：求职关键词、城市范围、过滤薪资、CDP 调试端口、自动化扫描间隔等。
-- **`profile.json`**：技术栈、核心优势、A/B 级真实交付案例、公司与岗位黑名单。
-- **`master_resume.json`**：完整简历经历与代码交付成果（系统会根据具体 JD 动态裁剪优化单页定制简历）。
-
----
-
 ## 🛡️ 常见问题 (FAQ)
 
-**Q：首次运行提示未检测到 Chrome 怎么办？**  
-A：请确认电脑已安装 Google Chrome。直接执行 `run_windows.bat` 选项 1 或运行 `python -m jobagent browser`，系统会自动扫描常见安装路径并为您启动配置好的隔离求职窗口。
+**Q：会把我自己的隐私简历或聊天记录上传到 GitHub 吗？**  
+A：不会。所有个人数据默认隔离在操作系统用户数据目录（如 `%LOCALAPPDATA%\AIJobHunter`），且 `.gitignore` 已屏蔽所有个人配置、数据库、简历产物和临时脚本。
 
-**Q：多台电脑运行会产生冲突吗？**  
-A：完全不会。每个使用者的配置和数据库都在自己电脑的用户目录中，没有任何共享的中心服务器或硬编码路径。
+**Q：默认运行 `jobagent send` 会不会误发消息打扰 HR？**  
+A：不会。不加 `--send` 时为纯演练模式，仅校验岗位页面与沟通按钮存在，**不会点击“立即沟通”按钮**，也不会触发平台默认打招呼语。
 
-**Q：自动同意简历附件安全吗？**  
-A：系统实现了 9 重防误触与防重复校验：必须经过会话校验、卡片文本比对、按钮文本确认为“同意”或“发送”、点击结果状态复核与异常熔断机制，绝不会在未知状态下随意点击。
+**Q：多台电脑或多人使用会冲突吗？**  
+A：完全不会。项目无中心服务端，无硬编码开发者路径（单元测试内置全仓 0 硬编码扫描）。
 
 ---
 
-## ⚖️ 免责声明 (Disclaimer)
+## ⚖️ 免责声明与开源协议
 
-本项目仅供个人求职辅助、自动化测试与效率提升技术研究使用。请使用者合理设置检索与沟通频次，遵守各平台服务协议与机器人规范，严禁用于任何高频骚扰、批量刷单或商业滥用行为。
+本项目采用 **[MIT License](LICENSE)** 开源，仅供个人求职辅助、自动化测试与效率提升研究使用。请合理控制检索与沟通频次，遵守各招聘平台服务协议，严禁用于高频骚扰或商业滥用。
